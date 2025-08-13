@@ -55,9 +55,9 @@ int exploitEntry(ARKConfig* arg0, UserFunctions* arg1, char* kxploit_file){
         scanUserFunctions(g_tbl);
     else
         memcpy(g_tbl, arg1, sizeof(UserFunctions));
-    
+
     if (arg0 == NULL) arg0 = &default_config;
-    
+
     scanArkFunctions(g_tbl);
 
     // copy the path of the save
@@ -70,9 +70,9 @@ int exploitEntry(ARKConfig* arg0, UserFunctions* arg1, char* kxploit_file){
     initScreen(g_tbl->DisplaySetFrameBuf);
 
     PRTSTR("Loading ARK-4");
-    
+
     g_tbl->freeMem(g_tbl);
-    
+
     // read kxploit file into memory and initialize it
     char* err = NULL;
     int res = 0;
@@ -103,7 +103,7 @@ int exploitEntry(ARKConfig* arg0, UserFunctions* arg1, char* kxploit_file){
     else{
         err = "Could not open kxploit file!";
     }
-    
+
     PRTSTR2("ERROR (%p): %s", res, err);
     PRTSTR("Exiting...");
     g_tbl->KernelDelayThread(5000000);
@@ -131,8 +131,8 @@ int autoDetectDevice(ARKConfig* config){
                     return -1;
                 }
                 else{
-                    u32 kuKernelMemcpy = k_tbl->FindFunction("SystemControl", "KUBridge", 0x6B4B577F);
-                    if (kuKernelMemcpy == 0){
+                    u32 sctrlArkExitLauncher = k_tbl->FindFunction("SystemControl", "SystemCtrlForUser", 0x8476E2F1);
+                    if (sctrlArkExitLauncher == 0){
                         // Adrenaline
                         config->exec_mode = PSV_ADR;
                         return 0;
@@ -193,7 +193,7 @@ void kernelContentFunction(void){
 
     // Switch to Kernel Permission Level
     setK1Kernel();
-    
+
     g_tbl->prtstr = KERNELIFY(g_tbl->prtstr);
     kxf->repairInstruction = KERNELIFY(kxf->repairInstruction);
 
@@ -238,7 +238,7 @@ void kernelContentFunction(void){
 void clearBSS(void){
     // BSS Start and End Address from Linkfile
     extern char __bss_start, __bss_end;
-    
+
     // Clear Memory
     memset(&__bss_start, 0, &__bss_end - &__bss_start);
 }

@@ -65,11 +65,11 @@ void Fix150Path(const char *file)
         strcpy(str, (char *)file);
 
         char *p = strstr(str, GAME150_PATCH);
-        
+
         if (p) {
         	strcpy((char *)file+13, "150/");
         	strncpy((char *)file+17, str+14, p-(str+14));
-        	strcpy((char *)file+17+(p-(str+14)), p+5);		
+        	strcpy((char *)file+17+(p-(str+14)), p+5);
         }
     }
 }
@@ -126,7 +126,6 @@ static int HideDlc(char *name) {
                 }
             }
         }
-
     }
     return 0;
 }
@@ -254,9 +253,9 @@ SceUID gamedopen(const char * dirname)
         result = MAGIC_DFD_FOR_DELETE_2;
         return result;
     }
-   
+
     result = sceIoDopen(dirname);
-    
+
     if(is_game_dir(dirname)) {
 
         if (_150_addon_enabled && strcmp(dirname, "ms0:/PSP/GAME") == 0) {
@@ -269,7 +268,7 @@ SceUID gamedopen(const char * dirname)
         char path[256];
         const char *p;
         int iso_dfd, ret;
-        
+
         get_device_name(path, sizeof(path), dirname);
         STRCAT_S(path, "/ISO");
 
@@ -291,8 +290,8 @@ SceUID gamedopen(const char * dirname)
         if(result < 0) {
             result = iso_dfd;
         }
-        
-        ret = dirent_add(result, iso_dfd, dirname); 
+
+        ret = dirent_add(result, iso_dfd, dirname);
 
         if(ret < 0) {
             #ifdef DEBUG
@@ -324,7 +323,7 @@ int gamedread(SceUID fd, SceIoDirent * dir)
     if(fd == MAGIC_DFD_FOR_DELETE || fd == MAGIC_DFD_FOR_DELETE_2) {
         if (0 == g_delete_eboot_injected) {
             u32 k1;
-           
+
             memset(dir, 0, sizeof(*dir));
             k1 = pspSdkSetK1(0);
             result = vpbp_getstat(g_iso_dir, &dir->d_stat);
@@ -341,8 +340,8 @@ int gamedread(SceUID fd, SceIoDirent * dir)
         } else {
             result = 0;
         }
-        
-        
+
+
         return result;
     }
 
@@ -354,7 +353,7 @@ int gamedread(SceUID fd, SceIoDirent * dir)
             if ((result = sceIoDread(game150dfd, dir)) <= 0)
             {
                 sceIoDclose(game150dfd);
-                game150dfd = -1;        			
+                game150dfd = -1;
             }
             else {
                 apply150NamePatch = 1;
@@ -362,7 +361,7 @@ int gamedread(SceUID fd, SceIoDirent * dir)
             pspSdkSetK1(k1);
         }
     }
-    
+
     if(result <= 0) {
         struct IoDirentEntry *entry;
 
@@ -399,14 +398,14 @@ int gamedclose(SceUID fd)
     if (is_video_folder(fd)){
         return videoIoDclose(fd);
     }
-   
+
     if(fd == MAGIC_DFD_FOR_DELETE || fd == MAGIC_DFD_FOR_DELETE_2) {
         result = 0;
         g_delete_eboot_injected = 0;
-        
+
         return result;
     }
-    
+
     entry = dirent_search(fd);
 
     if(entry != NULL) {
@@ -441,7 +440,7 @@ SceUID gameopen(const char * file, int flags, SceMode mode)
     SceUID result;
 
     Fix150Path(file);
-   
+
     if (is_iso_eboot(file)) {
         u32 k1 = pspSdkSetK1(0);
         result = vpbp_open(file, flags, mode);
@@ -465,7 +464,7 @@ int gameread(SceUID fd, void * data, SceSize size)
 {
     //forward to firmware
     int result;
-   
+
     if (vpbp_is_fd(fd)) {
         u32 k1 = pspSdkSetK1(0);
         result = vpbp_read(fd, data, size);
@@ -497,7 +496,7 @@ int gameclose(SceUID fd)
     else {
         result = sceIoClose(fd);
     }
-    
+
     return result;
 }
 
@@ -526,7 +525,7 @@ int gamegetstat(const char * file, SceIoStat * stat)
     int result;
 
     Fix150Path(file);
-   
+
     //virtual iso eboot detected
     if (is_iso_eboot(file)) {
         u32 k1 = pspSdkSetK1(0);
@@ -556,8 +555,8 @@ int gameremove(const char * file)
     }
 
     Fix150Path(file);
-   
-    if(g_temp_delete_dir[0] != '\0' && 
+
+    if(g_temp_delete_dir[0] != '\0' &&
             0 == strncmp(file, g_temp_delete_dir, strlen(g_temp_delete_dir))) {
         result = 0;
         #ifdef DEBUG
@@ -565,7 +564,7 @@ int gameremove(const char * file)
         #endif
         return result;
     }
-    
+
     result = sceIoRemove(file);
     #ifdef DEBUG
     printk("%s: %s -> 0x%08X\n", __func__, file, result);
@@ -578,12 +577,12 @@ char game150_delete[256];
 void recursiveFolderDelete(char* path){
     //try to open directory
     SceUID d = sceIoDopen(path);
-    
+
     if(d >= 0)
     {
         SceIoDirent entry;
         memset(&entry, 0, sizeof(SceIoDirent));
-        
+
         //allocate memory to store the full file paths
         char new_path[256];
 
@@ -591,12 +590,12 @@ void recursiveFolderDelete(char* path){
         while(sceIoDread(d, &entry) > 0)
         {
             //skip . and .. entries
-            if (!strcmp(".", entry.d_name) || !strcmp("..", entry.d_name)) 
+            if (!strcmp(".", entry.d_name) || !strcmp("..", entry.d_name))
             {
                 memset(&entry, 0, sizeof(SceIoDirent));
                 continue;
             };
-            
+
             //build new file path
             strcpy(new_path, path);
             strcat(new_path, entry.d_name);
@@ -608,7 +607,7 @@ void recursiveFolderDelete(char* path){
             else{
                 sceIoRemove(new_path);
             }
-            
+
         };
         sceIoDclose(d); //close directory
         int len = strlen(path);
@@ -623,7 +622,7 @@ int gamermdir(const char * path)
     int result;
 
     Fix150Path(path);
-   
+
     if(0 == strcmp(path, g_temp_delete_dir)) {
         strcat(g_iso_dir, "/EBOOT.PBP");
         u32 k1 = pspSdkSetK1(0);
@@ -777,7 +776,7 @@ int gamechstat(const char *file, SceIoStat *stat, int bits)
 
     Fix150Path(file);
 
-    if(g_temp_delete_dir[0] != '\0' && 
+    if(g_temp_delete_dir[0] != '\0' &&
             0 == strncmp(file, g_temp_delete_dir, strlen(g_temp_delete_dir))) {
         result = 0;
         #ifdef DEBUG
